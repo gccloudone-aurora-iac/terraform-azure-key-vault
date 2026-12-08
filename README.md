@@ -6,6 +6,14 @@ The module can be used to provision an Azure Key Vault.
 
 Examples for this module along with various configurations can be found in the [examples/](examples/) folder.
 
+### Shared IP allowlist
+
+Define `allowed_ip_addresses` as a `list(string)` in your root module and pass it as `ip_rules = var.allowed_ip_addresses` to each Key Vault module call. The same root input can feed the firewall settings of other Azure resources that support IP rules.
+
+Supply your public IPv4 addresses or CIDR ranges through the root module's `terraform.tfvars` file or the `TF_VAR_allowed_ip_addresses` environment variable as a JSON array of strings. This repository ignores `terraform.tfvars` files, including `examples/terraform.tfvars`.
+
+The [standard example](examples/standard.tf) enables public network access only when the list contains entries and sets `default_network_access_action` to `Deny`. For your own module calls, set `public_network_access_enabled = true` to use IP rules and `default_network_access_action = "Deny"` to deny unmatched traffic. The module allows trusted Azure services to bypass the firewall. [Azure Key Vault network security](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security)
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -38,7 +46,7 @@ Examples for this module along with various configurations can be found in the [
 | <a name="input_user_defined"></a> [user\_defined](#input\_user\_defined) | The user-defined segment that describes the purpose of the Key Vault name. | `string` | n/a | yes |
 | <a name="input_default_network_access_action"></a> [default\_network\_access\_action](#input\_default\_network\_access\_action) | The Default Action to use when no rules match from ip\_rules / virtual\_network\_subnet\_ids. Possible values are Allow and Deny. | `string` | `"Deny"` | no |
 | <a name="input_enable_rbac_authorization"></a> [enable\_rbac\_authorization](#input\_enable\_rbac\_authorization) | Boolean flag to specify whether Azure Key Vault uses Role Based Access Control (RBAC) for authorization of data actions. The alternative is using vault access policy for authorization. | `bool` | `false` | no |
-| <a name="input_ip_rules"></a> [ip\_rules](#input\_ip\_rules) | One or more IP Addresses, or CIDR Blocks which should be able to access the Key Vault. | `list(string)` | `[]` | no |
+| <a name="input_ip_rules"></a> [ip\_rules](#input\_ip\_rules) | Public IPv4 addresses and CIDR ranges allowed through the Key Vault firewall when public network access is enabled. | `list(string)` | `[]` | no |
 | <a name="input_private_endpoints"></a> [private\_endpoints](#input\_private\_endpoints) | The name of an existing subnet to deploy and allocate private IP addresses from a virtual network. It is used to create a private endpoint between the keyvault the module creates and the specified subnet. | <pre>list(object({<br>    sub_resource_name   = string<br>    subnet_id           = optional(string)<br>    private_dns_zone_id = string<br>  }))</pre> | `[]` | no |
 | <a name="input_public_network_access_enabled"></a> [public\_network\_access\_enabled](#input\_public\_network\_access\_enabled) | Whether public network access is allowed for this Key Vault. If false, only private endpoints can be created. | `bool` | `false` | no |
 | <a name="input_purge_protection_enabled"></a> [purge\_protection\_enabled](#input\_purge\_protection\_enabled) | Is Purge Protection enabled for this Key Vault? | `bool` | `true` | no |

@@ -106,7 +106,7 @@ variable "default_network_access_action" {
 }
 
 variable "ip_rules" {
-  description = "One or more IP Addresses, or CIDR Blocks which should be able to access the Key Vault."
+  description = "Public IPv4 addresses and CIDR ranges allowed through the Key Vault firewall when public network access is enabled."
   type        = list(string)
   default     = []
 }
