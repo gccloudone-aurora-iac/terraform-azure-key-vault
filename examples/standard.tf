@@ -6,6 +6,13 @@ provider "azurerm" {
   features {}
 }
 
+variable "allowed_ip_addresses" {
+  description = "Public IPv4 addresses and CIDR ranges to allow through resource firewalls. An empty list keeps public access to the Key Vault disabled."
+  type        = list(string)
+  default     = []
+  nullable    = false
+}
+
 ####################################
 ### Azure Resource Prerequisites ###
 ####################################
@@ -68,7 +75,10 @@ module "enc_key_vault" {
   purge_protection_enabled   = true
   soft_delete_retention_days = 90
 
-  public_network_access_enabled = false
+  public_network_access_enabled = length(var.allowed_ip_addresses) > 0
+  default_network_access_action = "Deny"
+  ip_rules                      = var.allowed_ip_addresses
+
   private_endpoints = [
     {
       subnet_id           = azurerm_subnet.storage_vnet_one.id
